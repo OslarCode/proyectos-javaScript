@@ -1,4 +1,4 @@
-# 🚀 JavaScript Projects Monorepo
+# JavaScript Projects Monorepo
 
 Bienvenido a mi colección de proyectos JavaScript. Cada proyecto está en su propia carpeta con su propia configuración y dependencias.
 
@@ -11,7 +11,7 @@ mi-repo/
 └── 📁 ...
 ```
 
-## 📋 Proyectos
+## Proyectos
 
 | Proyecto | Descripción | Tecnologías |
 |----------|-------------|-------------|
@@ -29,11 +29,11 @@ npm install
 npm run dev
 ```
 
-## 📚 Documentación
+## Documentación
 
 Cada proyecto contiene su propia documentación en formato Markdown.
 
-## 🤝 Contribución
+## Contribución
 
 Por favor, lee las guías de contribución de cada proyecto antes de hacer cambios.
 ```
@@ -61,7 +61,7 @@ Si quieres scripts para manejar todos los proyectos desde la raíz:
 }
 ```
 
-## ⚠️ Posibles Conflictos y Soluciones
+## Posibles Conflictos y Soluciones
 
 ### 1. Conflictos en `package.json`
 **Problema:** Cada proyecto tiene su propio `package.json` con diferentes versiones.
