@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Tirada de Dado en 3D</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f0f0f0;
+        }
+
+        .container {
+            text-align: center;
+        }
+
+        .dice {
+            width: 150px;
+            height: 150px;
+            perspective: 800px;
+            margin: 20px auto;
+        }
+
+        .cube {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 1s ease-out;
+            /* Transición para el giro del dado */
+            animation: none;
+            /* Inicialmente sin animación */
+        }
+
+        .side {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-color: white;
+            border: 1px solid #ccc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .front {
+            transform: translateZ(75px);
+        }
+
+        .back {
+            transform: rotateY(180deg) translateZ(75px);
+        }
+
+        .right {
+            transform: rotateY(90deg) translateZ(75px);
+        }
+
+        .left {
+            transform: rotateY(-90deg) translateZ(75px);
+        }
+
+        .top {
+            transform: rotateX(90deg) translateZ(75px);
+        }
+
+        .bottom {
+            transform: rotateX(-90deg) translateZ(75px);
+        }
+
+        #score {
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            margin: 10px;
+            cursor: pointer;
+            border: none;
+            background-color: #007bff;
+            color: white;
+            border-radius: 4px;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        @keyframes spin {
+            from {
+                transform: rotateX(0deg) rotateY(0deg);
+            }
+
+            to {
+                transform: rotateX(360deg) rotateY(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <div class="dice" id="dice">
+            <div class="cube">
+                <div class="side front">1</div>
+                <div class="side back">6</div>
+                <div class="side right">3</div>
+                <div class="side left">4</div>
+                <div class="side top">2</div>
+                <div class="side bottom">5</div>
+            </div>
+        </div>
+        <p id="score">Puntuación: </p>
+        <button id="rollBtn">Tirar Dado</button>
+        <button id="resetBtn">Reiniciar</button>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Se ejecuta cuando el contenido HTML ha sido completamente cargado
+
+            // Obtener referencias a elementos del DOM que vamos a manipular
+            const diceElement = document.getElementById('dice');
+            const scoreElement = document.getElementById('score');
+            const rollBtn = document.getElementById('rollBtn');
+            const resetBtn = document.getElementById('resetBtn');
+
+            let rolling = false; // Variable para controlar si el dado está girando o no
+
+            rollBtn.addEventListener('click', function () {
+                // Manejador de evento clic para el botón "Tirar Dado"
+
+                if (!rolling) { // Verificar si el dado no está girando actualmente
+                    rolling = true; // Marcar que el dado está girando ahora
+                    rollDice(); // Llamar a la función para simular la tirada del dado
+                }
+            });
+
+            resetBtn.addEventListener('click', function () {
+                // Manejador de evento clic para el botón "Reiniciar"
+
+                // Reiniciar el contenido del dado y la puntuación mostrada
+                diceElement.querySelectorAll('.side').forEach(function (side) {
+                    side.textContent = '';
+                });
+                scoreElement.textContent = 'Puntuación: ';
+                rolling = false; // Indicar que el dado ya no está girando
+            });
+
+            function rollDice() {
+                // Función para simular el giro del dado
+
+                const rolls = 10; // Número de giros que realizará el dado
+                let totalRolls = 0; // Contador para el número total de giros realizados
+                let randomNumber; // Variable para almacenar el número aleatorio generado
+
+                // Intervalo de tiempo entre cada giro del dado
+                let rollInterval = setInterval(function () {
+                    totalRolls++; // Incrementar el contador de giros
+                    // Generar un número aleatorio del 1 al 6 simulando las caras del dado
+                    randomNumber = Math.floor(Math.random() * 6) + 1;
+
+                    // Actualizar el contenido de las caras del dado mientras gira
+                    diceElement.querySelector('.front').textContent = randomNumber;
+                    diceElement.querySelector('.back').textContent = 7 - randomNumber;
+                    diceElement.querySelector('.right').textContent = (randomNumber % 4 === 0) ? 4 : randomNumber % 4;
+                    diceElement.querySelector('.left').textContent = (randomNumber % 4 === 0) ? 3 : 7 - randomNumber % 4;
+                    diceElement.querySelector('.top').textContent = (randomNumber % 3 === 0) ? 3 : randomNumber % 3;
+                    diceElement.querySelector('.bottom').textContent = (randomNumber % 3 === 0) ? 4 : 7 - randomNumber % 3;
+
+                    // Detener la animación después de alcanzar el número de giros deseados
+                    if (totalRolls >= rolls) {
+                        clearInterval(rollInterval); // Detener el intervalo de animación
+                        scoreElement.textContent = `Puntuación: ${randomNumber}`; // Mostrar la puntuación final
+                        rolling = false; // Indicar que el dado ya no está girando
+                    }
+                }, 100); // Intervalo de 100 milisegundos entre cada giro del dado
+
+                // Activar la animación de giro del dado
+                diceElement.querySelector('.cube').style.animation = 'spin 1s ease-out forwards';
+
+                // Reiniciar la animación después de que termine el número deseado de giros
+                setTimeout(function () {
+                    diceElement.querySelector('.cube').style.animation = 'none';
+                }, rolls * 100); // Duración total de la animación
+            }
+        });
+
+    </script>
+</body>
+
+</html>

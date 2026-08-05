@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Alumnos y Notas</title>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            color: #343a40;
+        }
+
+        .container-fluid {
+            padding-top: 20px;
+        }
+
+        .table {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-4">
+                <h1 class="text-center my-4">Gestión de Alumnos y Notas</h1>
+                <div class="form-group">
+                    <label for="studentName">Nombre del Alumno</label>
+                    <input type="text" id="studentName" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label for="studentGrade">Nota del Alumno</label>
+                    <input type="number" id="studentGrade" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label for="studentSubject">Asignatura</label>
+                    <select id="studentSubject" class="form-control">
+                        <option value="Matemáticas">Matemáticas</option>
+                        <option value="Geografía">Geografía</option>
+                        <option value="Lengua y Literatura">Lengua y Literatura</option>
+                        <option value="Ciencias">Ciencias</option>
+                        <option value="Informática">Informática</option>
+                    </select>
+                </div>
+                <button id="addStudent" class="btn btn-primary">Añadir Alumno</button>
+                <button id="updateStudent" class="btn btn-secondary" disabled>Modificar Alumno</button>
+                <button id="deleteStudent" class="btn btn-danger" disabled>Borrar Alumno</button>
+            </div>
+            <div class="col-md-8">
+                <h2 class="my-4">Tabla de Alumnos</h2>
+                <table class="table table-striped" id="studentTable">
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Nota</th>
+                            <th>Asignatura</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Filas de alumnos se agregarán aquí -->
+                    </tbody>
+                </table>
+                <h2 class="my-4">Estadísticas</h2>
+                <p id="averageGrade"></p>
+            </div>
+        </div>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const studentNameInput = document.getElementById('studentName');
+            const studentGradeInput = document.getElementById('studentGrade');
+            const studentSubjectSelect = document.getElementById('studentSubject');
+            const addStudentButton = document.getElementById('addStudent');
+            const updateStudentButton = document.getElementById('updateStudent');
+            const deleteStudentButton = document.getElementById('deleteStudent');
+            const studentTableBody = document.getElementById('studentTable').querySelector('tbody');
+            const averageGradeDisplay = document.getElementById('averageGrade');
+
+            let students = [];
+            let selectedIndex = -1;
+
+            // Añadir un nuevo alumno
+            addStudentButton.addEventListener('click', () => {
+                const name = studentNameInput.value;
+                const grade = parseFloat(studentGradeInput.value);
+                const subject = studentSubjectSelect.value;
+
+                if (name && !isNaN(grade)) {
+                    const student = {
+                        name,
+                        grade,
+                        subject
+                    };
+
+                    students.push(student);
+                    updateStudentList();
+                    updateStatistics();
+                    resetForm();
+                } else {
+                    alert('Por favor, introduce un nombre, una nota válida y una asignatura.');
+                }
+            });
+
+            // Actualizar un alumno existente
+            updateStudentButton.addEventListener('click', () => {
+                const name = studentNameInput.value;
+                const grade = parseFloat(studentGradeInput.value);
+                const subject = studentSubjectSelect.value;
+
+                if (name && !isNaN(grade) && selectedIndex >= 0) {
+                    students[selectedIndex] = { name, grade, subject };
+                    updateStudentList();
+                    updateStatistics();
+                    resetForm();
+                } else {
+                    alert('Por favor, selecciona un alumno válido para modificar.');
+                }
+            });
+
+            // Borrar un alumno existente
+            deleteStudentButton.addEventListener('click', () => {
+                if (selectedIndex >= 0) {
+                    students.splice(selectedIndex, 1);
+                    updateStudentList();
+                    updateStatistics();
+                    resetForm();
+                } else {
+                    alert('Por favor, selecciona un alumno válido para borrar.');
+                }
+            });
+
+            // Función para actualizar el listado de alumnos
+            function updateStudentList() {
+                studentTableBody.innerHTML = '';
+
+                students.forEach((student, index) => {
+                    const row = document.createElement('tr');
+                    const nameCell = document.createElement('td');
+                    const gradeCell = document.createElement('td');
+                    const subjectCell = document.createElement('td');
+                    const actionCell = document.createElement('td');
+                    const editButton = document.createElement('button');
+                    const deleteButton = document.createElement('button');
+
+                    nameCell.textContent = student.name;
+                    gradeCell.textContent = student.grade;
+                    subjectCell.textContent = student.subject;
+
+                    editButton.textContent = 'Editar';
+                    editButton.className = 'btn btn-secondary btn-sm mr-2';
+                    editButton.addEventListener('click', () => selectStudent(index));
+
+                    deleteButton.textContent = 'Borrar';
+                    deleteButton.className = 'btn btn-danger btn-sm';
+                    deleteButton.addEventListener('click', () => deleteStudent(index));
+
+                    actionCell.appendChild(editButton);
+                    actionCell.appendChild(deleteButton);
+
+                    row.appendChild(nameCell);
+                    row.appendChild(gradeCell);
+                    row.appendChild(subjectCell);
+                    row.appendChild(actionCell);
+
+                    studentTableBody.appendChild(row);
+                });
+            }
+
+            // Seleccionar un alumno para modificar
+            function selectStudent(index) {
+                selectedIndex = index;
+                studentNameInput.value = students[index].name;
+                studentGradeInput.value = students[index].grade;
+                studentSubjectSelect.value = students[index].subject;
+                addStudentButton.disabled = true;
+                updateStudentButton.disabled = false;
+                deleteStudentButton.disabled = false;
+            }
+
+            // Borrar un alumno
+            function deleteStudent(index) {
+                students.splice(index, 1);
+                updateStudentList();
+                updateStatistics();
+                resetForm();
+            }
+
+            // Calcular y actualizar las estadísticas
+            function updateStatistics() {
+                if (students.length > 0) {
+                    const totalGrade = students.reduce((acc, student) => acc + student.grade, 0);
+                    const averageGrade = totalGrade / students.length;
+                    averageGradeDisplay.textContent = `Nota Media: ${averageGrade.toFixed(2)}`;
+                } else {
+                    averageGradeDisplay.textContent = '';
+                }
+            }
+
+            // Resetear el formulario
+            function resetForm() {
+                studentNameInput.value = '';
+                studentGradeInput.value = '';
+                studentSubjectSelect.value = 'Matemáticas';
+                addStudentButton.disabled = false;
+                updateStudentButton.disabled = true;
+                deleteStudentButton.disabled = true;
+                selectedIndex = -1;
+            }
+        });
+
+    </script>
+</body>
+
+</html>

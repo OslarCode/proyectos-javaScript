@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conversor de Números a Letras</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Estilos personalizados -->
+    <style>
+        body {
+            background-color: #f8f9fa;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1 class="text-center">Conversor de Números a Letras</h1>
+        <form id="numeroForm" class="text-center">
+            <div class="form-group">
+                <label for="numeroInput">Introduce un número entre 0 y 999:</label>
+                <input type="number" class="form-control" id="numeroInput" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Convertir</button>
+        </form>
+        <div id="resultado" class="mt-4 text-center"></div>
+    </div>
+
+    <!-- jQuery (necessary for Bootstrap's JavaScript plugins) -->
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <!-- Bootstrap JS -->
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <!-- JavaScript personalizado -->
+    <script>
+        // Función para convertir número a letras
+        const numeroALetras = (num) => {
+            const unidades = [
+                "",
+                "uno",
+                "dos",
+                "tres",
+                "cuatro",
+                "cinco",
+                "seis",
+                "siete",
+                "ocho",
+                "nueve",
+            ];
+            const decenas = [
+                "",
+                "diez",
+                "veinte",
+                "treinta",
+                "cuarenta",
+                "cincuenta",
+                "sesenta",
+                "setenta",
+                "ochenta",
+                "noventa",
+            ];
+            const especiales = [
+                "diez",
+                "once",
+                "doce",
+                "trece",
+                "catorce",
+                "quince",
+                "dieciséis",
+                "diecisiete",
+                "dieciocho",
+                "diecinueve",
+            ];
+
+            if (num < 10) {
+                return unidades[num];
+            } else if (num >= 10 && num < 20) {
+                return especiales[num - 10];
+            } else if (num < 100) {
+                let unidad = num % 10;
+                let decena = Math.floor(num / 10);
+                return decenas[decena] + (unidad > 0 ? " y " + unidades[unidad] : "");
+            } else if (num < 1000) {
+                let centena = Math.floor(num / 100);
+                let resto = num % 100;
+                let centenaTexto = centena === 1 ? "cien" : unidades[centena] + "cientos";
+                return centenaTexto + (resto > 0 ? " " + numeroALetras(resto) : "");
+            } else {
+                return "Número fuera de rango";
+            }
+        };
+
+        // Función para manejar el formulario
+        const manejarFormulario = (event) => {
+            event.preventDefault();
+            let num = parseInt(document.getElementById('numeroInput').value);
+            if (isNaN(num) || num < 0 || num > 999) {
+                document.getElementById('resultado').innerHTML = `
+          <div class="alert alert-danger" role="alert">
+            Número inválido. Por favor introduce un número válido.
+          </div>
+        `;
+            } else {
+                let resultadoTexto = `El número ${num} en letras es: ${numeroALetras(num)}`;
+                document.getElementById('resultado').innerHTML = `
+          <div class="alert alert-success" role="alert">
+            ${resultadoTexto}
+          </div>
+        `;
+            }
+        };
+
+        // Asignar evento al formulario
+        document.getElementById('numeroForm').addEventListener('submit', manejarFormulario);
+    </script>
+</body>
+
+</html>

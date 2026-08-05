@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplicación Pomodoro</title>
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-image: url('/pomodoroClock/pexels-matthardy-1533720.jpg');
+            /* URL de la imagen relajante */
+            background-size: cover;
+            background-position: center;
+            font-family: Arial, sans-serif;
+        }
+
+        #timer {
+            font-size: 20rem;
+            color: #333;
+            text-align: center;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            /* Sombra de texto para mayor contraste */
+            background-color: rgba(255, 255, 255, 0.8);
+            /* Fondo semitransparente para mejorar visibilidad */
+            padding: 10px 20px;
+            border-radius: 10px;
+        }
+
+        .controls {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .controls button {
+            font-size: 1.5rem;
+            margin: 0 10px;
+            padding: 10px 20px;
+            cursor: pointer;
+            border: none;
+            background-color: #4CAF50;
+            color: white;
+            border-radius: 5px;
+            outline: none;
+        }
+
+        .controls button:hover {
+            background-color: #45a049;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="timer">25:00</div>
+    <div class="controls">
+        <button onclick="startTimer()">Start</button>
+        <button onclick="stopTimer()">Stop</button>
+        <button onclick="resetTimer()">Reset</button>
+    </div>
+
+    <audio id="alert-sound">
+        <source src="https://www.soundjay.com/button/beep-07.wav" type="audio/wav">
+        Your browser does not support the audio element.
+    </audio>
+
+    <script>
+        let time = 25 * 60; // 25 minutos en segundos
+        let timerInterval;
+        let isRunning = false;
+
+        const timerDisplay = document.getElementById('timer');
+        const alertSound = document.getElementById('alert-sound');
+
+        /**
+         * Función para iniciar el temporizador.
+         */
+        function startTimer() {
+            if (!isRunning) {
+                isRunning = true;
+                timerInterval = setInterval(updateTimer, 1000);
+            }
+        }
+
+        /**
+         * Función para detener el temporizador.
+         */
+        function stopTimer() {
+            if (isRunning) {
+                isRunning = false;
+                clearInterval(timerInterval);
+            }
+        }
+
+        /**
+         * Función para reiniciar el temporizador.
+         */
+        function resetTimer() {
+            stopTimer();
+            time = 25 * 60;
+            updateTimerDisplay();
+            timerDisplay.style.color = '#333'; // Resetear color a color por defecto
+        }
+
+        /**
+         * Función que actualiza el temporizador cada segundo.
+         * También maneja el cambio de color del temporizador y reproduce el sonido de alerta según el tiempo restante.
+         */
+        function updateTimer() {
+            if (time > 0) {
+                time--;
+                updateTimerDisplay();
+
+                // Reproducir sonido de alerta cada 10 minutos
+                if (time % 600 === 0) {
+                    playAlertSound();
+                }
+
+                // Cambiar color a rojo cuando queden 5 minutos o menos
+                if (time <= 300) {
+                    timerDisplay.style.color = '#e53935'; // Color rojo intenso
+                } else {
+                    timerDisplay.style.color = '#333'; // Color oscuro por defecto
+                }
+            } else {
+                stopTimer();
+                playAlertSound();
+                alert('¡Tiempo finalizado!');
+            }
+        }
+
+        /**
+         * Función para actualizar la visualización del temporizador en el formato mm:ss.
+         */
+        function updateTimerDisplay() {
+            const minutes = Math.floor(time / 60).toString().padStart(2, '0');
+            const seconds = (time % 60).toString().padStart(2, '0');
+            timerDisplay.textContent = `${minutes}:${seconds}`;
+        }
+
+        /**
+         * Función para reproducir el sonido de alerta.
+         */
+        function playAlertSound() {
+            alertSound.play();
+        }
+    </script>
+</body>
+
+</html>

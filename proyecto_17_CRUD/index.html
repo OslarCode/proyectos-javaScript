@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRUD</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Estilos básicos para el diseño */
+        body {
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 20px;
+        }
+
+        form input,
+        form button {
+            margin-bottom: 10px;
+            padding: 5px;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        li {
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .btn-group {
+            display: flex;
+            justify-content: center;
+        }
+
+        .btn {
+            margin: 0 5px;
+            padding: 5px 10px;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background-color: #007bff;
+            color: #fff;
+            border: none;
+        }
+
+        .btn-danger {
+            background-color: #dc3545;
+            color: #fff;
+            border: none;
+        }
+
+        .btn-edit {
+            background-color: #28a745;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>CRUD Local</h1>
+        <form id="crud-form">
+            <input type="text" id="item" placeholder="Ingrese un elemento">
+            <button type="submit" class="btn btn-primary">Agregar</button>
+        </form>
+        <ul id="item-list"></ul>
+        <div class="btn-group">
+            <button id="clear" class="btn btn-danger">Limpiar Todo</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const form = document.getElementById("crud-form");
+            const itemList = document.getElementById("item-list");
+            const clearBtn = document.getElementById("clear");
+
+            // Cargar elementos almacenados al cargar la página
+            loadItems();
+
+            // Agregar evento al formulario para agregar elementos
+            form.addEventListener("submit", function (e) {
+                e.preventDefault();
+                const itemInput = document.getElementById("item");
+                const itemText = itemInput.value.trim();
+
+                if (itemText !== "") {
+                    addItem(itemText);
+                    itemInput.value = "";
+                }
+            });
+
+            // Agregar evento a botón para limpiar todos los elementos
+            clearBtn.addEventListener("click", function () {
+                clearItems();
+            });
+
+            // Función para cargar elementos almacenados
+            function loadItems() {
+                const items = JSON.parse(localStorage.getItem("items")) || [];
+                items.forEach((item) => addItemToList(item));
+            }
+
+            // Función para agregar un nuevo elemento
+            function addItem(text) {
+                const item = { id: Date.now(), text: text }; // Generar un ID único para cada elemento
+                addItemToList(item);
+                saveToLocalStorage(item);
+            }
+
+            // Función para agregar un elemento a la lista
+            function addItemToList(item) {
+                const li = document.createElement("li");
+                li.innerHTML = `
+            <span>${item.text}</span>
+            <div>
+                <button class="btn btn-edit" data-id="${item.id}">Editar</button>
+                <button class="btn btn-danger" data-id="${item.id}">Eliminar</button>
+            </div>
+        `;
+                itemList.appendChild(li);
+
+                // Agregar eventos a los botones de editar y eliminar
+                li.querySelector(".btn-edit").addEventListener("click", editItem);
+                li.querySelector(".btn-danger").addEventListener("click", deleteItem);
+            }
+
+            // Función para guardar elemento en almacenamiento local
+            function saveToLocalStorage(item) {
+                let items = JSON.parse(localStorage.getItem("items")) || [];
+                items.push(item);
+                localStorage.setItem("items", JSON.stringify(items));
+            }
+
+            // Función para editar un elemento
+            function editItem(event) {
+                const itemId = parseInt(event.target.getAttribute("data-id"));
+                const newText = prompt("Editar elemento:");
+                if (newText !== null) {
+                    const items = JSON.parse(localStorage.getItem("items")) || [];
+                    const updatedItems = items.map((item) => {
+                        if (item.id === itemId) {
+                            item.text = newText;
+                        }
+                        return item;
+                    });
+                    localStorage.setItem("items", JSON.stringify(updatedItems));
+                    refreshItemList();
+                }
+            }
+
+            // Función para eliminar un elemento
+            function deleteItem(event) {
+                const itemId = parseInt(event.target.getAttribute("data-id"));
+                const items = JSON.parse(localStorage.getItem("items")) || [];
+                const updatedItems = items.filter((item) => item.id !== itemId);
+                localStorage.setItem("items", JSON.stringify(updatedItems));
+                refreshItemList();
+            }
+
+            // Función para limpiar todos los elementos
+            function clearItems() {
+                itemList.innerHTML = "";
+                localStorage.removeItem("items");
+            }
+
+            // Función para refrescar la lista de elementos
+            function refreshItemList() {
+                itemList.innerHTML = "";
+                loadItems();
+            }
+        });
+
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Accordion</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body,
+        html {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Arial', sans-serif;
+            background-color: #f8f9fa;
+        }
+
+        .accordion-container {
+            display: flex;
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .accordion-item {
+            flex: 1;
+            transition: flex 0.5s ease-in-out;
+            background-size: cover;
+            background-position: center;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .accordion-item:hover {
+            flex: 5;
+        }
+
+        .accordion-item h3 {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            color: white;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 10px;
+            border-radius: 5px;
+            display: none;
+        }
+
+        .accordion-item:hover h3 {
+            display: block;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="accordion-container">
+        <div class="accordion-item" style="background-image: url('/imageAccordion/pexels-arts-1547813.jpg');"
+            onclick="expandItem(event)">
+            <h3>Nature 1</h3>
+        </div>
+        <div class="accordion-item" style="background-image: url('/imageAccordion/pexels-eberhardgross-2086622.jpg');"
+            onclick="expandItem(event)">
+            <h3>Nature 2</h3>
+        </div>
+        <div class="accordion-item" style="background-image: url('/imageAccordion/pexels-iriser-1381679.jpg');"
+            onclick="expandItem(event)">
+            <h3>Nature 3</h3>
+        </div>
+        <div class="accordion-item" style="background-image: url('/imageAccordion/pexels-jake-pnw-1761279.jpg');"
+            onclick="expandItem(event)">
+            <h3>Nature 4</h3>
+        </div>
+        <div class="accordion-item" style="background-image: url('/imageAccordion/pexels-luisdalvan-1770809.jpg');"
+            onclick="expandItem(event)">
+            <h3>Nature 5</h3>
+        </div>
+    </div>
+
+    <script>
+        // Función para expandir el item del acordeón
+        function expandItem(event) {
+            // Resetea todos los items del acordeón
+            const items = document.querySelectorAll('.accordion-item');
+            items.forEach(item => {
+                item.style.flex = '1'; // Reduce el tamaño de todos los items a su estado inicial
+            });
+
+            // Expande el item que fue clicado
+            event.currentTarget.style.flex = '5'; // Aumenta el tamaño del item clicado
+        }
+    </script>
+</body>
+
+</html>

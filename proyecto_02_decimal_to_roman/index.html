@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conversor a Números Romanos</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Estilos personalizados -->
+    <style>
+        body {
+            background-color: #f8f9fa;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1 class="text-center">Conversor a Números Romanos</h1>
+        <form id="numeroForm" class="text-center">
+            <div class="form-group">
+                <label for="numeroInput">Introduce un número entre 1 y 3999:</label>
+                <input type="number" class="form-control" id="numeroInput" required min="1" max="3999">
+            </div>
+            <button type="submit" class="btn btn-primary">Convertir</button>
+        </form>
+        <div id="resultado" class="mt-4 text-center"></div>
+    </div>
+
+    <!-- jQuery (necessary for Bootstrap's JavaScript plugins) -->
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <!-- Bootstrap JS -->
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <!-- JavaScript personalizado -->
+    <script>
+        // Función para convertir número decimal a números romanos antiguos
+        const numeroARomano = (num) => {
+            if (num < 1 || num > 3999) return "Número fuera de rango";
+
+            const valoresRomanos = [
+                { valor: 1000, simbolo: "M" },
+                { valor: 900, simbolo: "CM" },
+                { valor: 500, simbolo: "D" },
+                { valor: 400, simbolo: "CD" },
+                { valor: 100, simbolo: "C" },
+                { valor: 90, simbolo: "XC" },
+                { valor: 50, simbolo: "L" },
+                { valor: 40, simbolo: "XL" },
+                { valor: 10, simbolo: "X" },
+                { valor: 9, simbolo: "IX" },
+                { valor: 5, simbolo: "V" },
+                { valor: 4, simbolo: "IV" },
+                { valor: 1, simbolo: "I" },
+            ];
+
+            let resultado = "";
+
+            for (const { valor, simbolo } of valoresRomanos) {
+                while (num >= valor) {
+                    resultado += simbolo;
+                    num -= valor;
+                }
+            }
+
+            return resultado;
+        };
+
+        // Función para manejar el formulario
+        const manejarFormulario = (event) => {
+            event.preventDefault();
+            let num = parseInt(document.getElementById('numeroInput').value);
+            if (isNaN(num) || num < 1 || num > 3999) {
+                document.getElementById('resultado').innerHTML = `
+          <div class="alert alert-danger" role="alert">
+            Número inválido. Por favor introduce un número válido.
+          </div>
+        `;
+            } else {
+                let resultadoTexto = `El número ${num} en números romanos es: ${numeroARomano(num)}`;
+                document.getElementById('resultado').innerHTML = `
+          <div class="alert alert-success" role="alert">
+            ${resultadoTexto}
+          </div>
+        `;
+            }
+        };
+
+        // Asignar evento al formulario
+        document.getElementById('numeroForm').addEventListener('submit', manejarFormulario);
+    </script>
+</body>
+
+</html>

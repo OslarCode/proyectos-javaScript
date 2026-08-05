@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Animación de símbolos estilo Matrix en pantalla completa</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: black;
+        }
+
+        canvas {
+            display: block;
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="matrixCanvas"></canvas>
+    <script>
+        const canvas = document.getElementById('matrixCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Configuración
+        let symbolSize = 20;
+        let columns, rows;
+        let symbols = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+
+        // Inicialización de la matriz de símbolos
+        let matrix = [];
+
+        // Función para iniciar o reiniciar la animación
+        function init() {
+            // Obtener las dimensiones del lienzo
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            columns = Math.floor(canvas.width / symbolSize);
+            rows = Math.floor(canvas.height / symbolSize);
+
+            // Rellenar la matriz de símbolos
+            matrix = [];
+            for (let i = 0; i < columns; i++) {
+                matrix[i] = [];
+                for (let j = 0; j < rows; j++) {
+                    matrix[i][j] = symbols[Math.floor(Math.random() * symbols.length)];
+                }
+            }
+        }
+
+        // Función para dibujar la matriz
+        function drawMatrix() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.font = `${symbolSize}px monospace`;
+            ctx.fillStyle = '#00FF00'; // Color de los símbolos
+
+            for (let i = 0; i < columns; i++) {
+                for (let j = 0; j < rows; j++) {
+                    ctx.fillText(matrix[i][j], i * symbolSize, j * symbolSize);
+                }
+            }
+        }
+
+        // Función para actualizar la matriz (símbolos que caen)
+        function updateMatrix() {
+            for (let i = 0; i < columns; i++) {
+                for (let j = rows - 1; j >= 0; j--) {
+                    if (j === 0 || Math.random() < 0.02) { // Cambio de símbolo más lento
+                        matrix[i][j] = symbols[Math.floor(Math.random() * symbols.length)];
+                    } else {
+                        matrix[i][j] = matrix[i][j - 1];
+                    }
+                }
+            }
+        }
+
+        // Bucle de animación
+        function animate() {
+            updateMatrix();
+            drawMatrix();
+            requestAnimationFrame(animate);
+        }
+
+        // Iniciar la animación
+        init();
+        animate();
+
+        // Escuchar cambios en el tamaño de la ventana
+        window.addEventListener('resize', init);
+    </script>
+</body>
+
+</html>
